@@ -2,7 +2,7 @@ namespace Victor
 {
     public class StateMachine
     {
-        State currentState;
+        public State currentState;
         public VictorBoss boss; //Change to boss script
 
         public StateMachine(VictorBoss enemy) //A Constructor in my Unity Project?!

@@ -14,7 +14,11 @@ namespace Victor
         public void Reflect() //Note: This doesn't actually reflect, it just creates a replacement projectile that fires the other way!
         {
             if (nextProjectile != null)
+            {
                 Instantiate(nextProjectile, transform.position, Quaternion.Inverse(transform.rotation)); //Inverse flips it!
+                Debug.Log("Reflected!");
+            }
+                
         }
     }
 }

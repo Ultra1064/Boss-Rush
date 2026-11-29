@@ -25,6 +25,9 @@ namespace Victor
 
         public ParticleSystem stunEffects;
 
+        public float reflectRange = 2;
+        public bool hasReflected = false;
+
         private void Awake()
         {
             machine = new StateMachine(this); //No components needed
@@ -43,6 +46,7 @@ namespace Victor
         void Update()
         {
             machine.OnUpdate();
+            //Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
         }
 
         private void FixedUpdate()
@@ -76,6 +80,16 @@ namespace Victor
                 return true;
             }
             return false;
+        }
+
+        public void RunCoroutine()
+        {
+            StartCoroutine(WaitSeconds());
+        }
+        IEnumerator WaitSeconds()
+        {
+            yield return new WaitForSeconds(0.1f);
+            hasReflected = false;
         }
 
         public bool AttemptBeginPursue()

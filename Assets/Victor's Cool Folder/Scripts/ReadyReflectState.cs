@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 namespace Victor
@@ -6,6 +7,7 @@ namespace Victor
     {
         int reflectCounter;
         int maxReflects;
+        
         public ReadyReflectState(StateMachine machine, int maxReflects) : base(machine)
         {
             reflectCounter = 0;
@@ -19,18 +21,29 @@ namespace Victor
 
         public override void OnUpdate()
         {
-            if (machine.boss.inMeleeRange && reflectCounter <= maxReflects)
+            if (machine.boss.playerShot != null && !machine.boss.hasReflected)
             {
-                machine.boss.MeleeAttack();
-                reflectCounter++;
-                if (machine.boss.playerShot.GetComponent<PlayerHomingProjectile>())
+                float distanceToPlayer = Vector3.Distance(machine.boss.transform.position, machine.boss.playerShot.transform.position);
+                if (distanceToPlayer <= machine.boss.reflectRange && reflectCounter <= maxReflects)
                 {
-                    machine.boss.playerShot.GetComponent<Reflector>().Reflect();
+                    machine.boss.hasReflected = true;
+                    machine.boss.MeleeAttack();
+                    reflectCounter++;
+                    if (machine.boss.playerShot.GetComponent<PlayerHomingProjectile>())
+                    {
+                        machine.boss.playerShot.GetComponent<Reflector>().Reflect();
+                        Debug.Log("If");
+                    }
+                    else
+                    {
+                        machine.boss.GetComponentInChildren<Reflector>().Reflect();
+                        Debug.Log("Else");
+                    }
+                        
+                    machine.boss.RunCoroutine();
                     
+                    //machine.boss.playerShot.GetComponent<Projectile>().DestroyProjectile(); //Pretty sure the projectile calls this already
                 }
-                else
-                    machine.boss.GetComponentInChildren<Reflector>().Reflect();
-                //machine.boss.playerShot.GetComponent<Projectile>().DestroyProjectile(); //Pretty sure the projectile calls this already
             }
         }
 
