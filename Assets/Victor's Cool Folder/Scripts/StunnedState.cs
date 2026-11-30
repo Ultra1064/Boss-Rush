@@ -17,7 +17,7 @@ namespace Victor
         {
             base.OnUpdate();
 
-            if (elapsedTime > 5.0f)
+            if (elapsedTime > 8.0f)
             {
                 machine.ChangeState(new IdleState(machine)); //C# garbage collects unused states
             }

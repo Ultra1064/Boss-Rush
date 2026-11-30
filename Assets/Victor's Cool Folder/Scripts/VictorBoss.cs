@@ -62,7 +62,7 @@ namespace Victor
         public void Stun()
         {
             machine.ChangeState(new StunnedState(machine));
-            stunEffects?.Play();
+            stunEffects.Play();
         }
 
         public bool? CheckForProjectile()

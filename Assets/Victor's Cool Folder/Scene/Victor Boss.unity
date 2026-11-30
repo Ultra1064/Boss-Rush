@@ -1672,6 +1672,16 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1006638580743620499, guid: 1e4a147e124dd8f4ab5d82f7492c3cc3, type: 3}
   m_PrefabInstance: {fileID: 6222785879615802612}
   m_PrefabAsset: {fileID: 0}
+--- !u!198 &1660978574 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+  m_PrefabInstance: {fileID: 8926970563763074966}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1660978575 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+  m_PrefabInstance: {fileID: 8926970563763074966}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1710097749
 GameObject:
   m_ObjectHideFlags: 0
@@ -2776,6 +2786,7 @@ Transform:
   - {fileID: 7033908789915862639}
   - {fileID: 1912983028}
   - {fileID: 1981482121}
+  - {fileID: 1660978575}
   m_Father: {fileID: 544976852}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!195 &1870536808285579852
@@ -8538,7 +8549,7 @@ MonoBehaviour:
   targetVelocity: {x: 0, y: 0, z: 0}
   inMeleeRange: 0
   playerShot: {fileID: 0}
-  stunEffects: {fileID: 0}
+  stunEffects: {fileID: 1660978574}
   reflectRange: 2
   hasReflected: 0
 --- !u!1001 &7618333120010288130
@@ -8652,6 +8663,79 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!1001 &8926970563763074966
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1512124353851860673}
+    m_Modifications:
+    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: -90
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665981258506634142, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_Name
+      value: Stun Effects
+      objectReference: {fileID: 0}
+    - target: {fileID: 7665981258506634142, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
