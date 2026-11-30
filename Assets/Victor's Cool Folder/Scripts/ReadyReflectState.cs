@@ -32,12 +32,12 @@ namespace Victor
                     if (machine.boss.playerShot.GetComponent<PlayerHomingProjectile>())
                     {
                         machine.boss.playerShot.GetComponent<Reflector>().Reflect();
-                        Debug.Log("If");
+                        //Debug.Log("If");
                     }
                     else
                     {
                         machine.boss.GetComponentInChildren<Reflector>().Reflect();
-                        Debug.Log("Else");
+                        //Debug.Log("Else");
                     }
                         
                     machine.boss.RunCoroutine();
