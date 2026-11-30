@@ -8671,18 +8671,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1512124353851860673}
     m_Modifications:
-    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
-      propertyPath: InitialModule.startColor.maxColor.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
-      propertyPath: InitialModule.startColor.maxColor.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3516241542695607673, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
-      propertyPath: InitialModule.startColor.maxColor.r
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4925459674298821536, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -8726,10 +8714,6 @@ PrefabInstance:
     - target: {fileID: 7665981258506634142, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
       propertyPath: m_Name
       value: Stun Effects
-      objectReference: {fileID: 0}
-    - target: {fileID: 7665981258506634142, guid: b98daee9ca65115418e9dd3c8684373b, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

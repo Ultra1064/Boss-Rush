@@ -1,6 +1,8 @@
-using UnityEngine;
 using System.Collections;
 using Unity.VisualScripting;
+using UnityEditor.Experimental.GraphView;
+using UnityEngine;
+using UnityEngine.Events;
 
 namespace Victor
 {
@@ -27,6 +29,13 @@ namespace Victor
 
         public float reflectRange = 2;
         public bool hasReflected = false;
+
+        //Dash Events
+        public UnityEvent OnStartDash;
+        public UnityEvent OnEndDash;
+
+        //Sounds
+        [SerializeField] AudioClip dashSound;
 
         private void Awake()
         {
@@ -65,24 +74,21 @@ namespace Victor
             stunEffects.Play();
         }
 
-        public bool? CheckForProjectile()
+        public bool CheckForProjectile()
         {
-            if (machine.GetState() is ReadyReflectState)
-            {
-                return null;
-            }
             var projectile = FindAnyObjectByType<Projectile>();
             if (projectile != null)
                 playerShot = projectile.gameObject;
             if (playerShot != null)
             {
-                machine.ChangeState(new ReadyReflectState(machine, 3));
+                if (machine.GetState() is not ReadyReflectState) //Do not change states if already in state
+                    machine.ChangeState(new ReadyReflectState(machine, 3));
                 return true;
             }
             return false;
         }
 
-        public void RunCoroutine()
+        public void RunCoroutine() //Just in case the boss reflects multiple times on accident
         {
             StartCoroutine(WaitSeconds());
         }
@@ -162,6 +168,23 @@ namespace Victor
             meleeWeapon.SetActive(false);
         }
 
+        public void Dash()
+        {
+            StartCoroutine(HandleDash());
+        }
+
+        IEnumerator HandleDash() //Pulled from PlayerLogic
+        {
+            OnStartDash?.Invoke();
+            SoundEffectsManager.instance.PlayAudioClip(dashSound, true);
+            //canControl = false;
+            targetVelocity = transform.forward * 20;
+            yield return new WaitForSeconds(0.25f);
+            targetVelocity = Vector3.zero;
+            //canControl = true;
+            OnEndDash?.Invoke();
+        }
+
         public void Death()
         {
             navigator.enabled = false;
@@ -185,12 +208,19 @@ namespace Victor
             this.inMeleeRange = inMeleeRange;
         }
 
-        public void FaceTarget(GameObject target)
+        public void FaceTarget(Transform target)
         {
-            var dirToTarget = (target.transform.position - transform.position).normalized;
+            var dirToTarget = (target.position - transform.position).normalized;
             dirToTarget.y = 0;
             transform.forward = dirToTarget;
-            targetVelocity = Vector3.zero;
+            Stop();
+        }
+
+        public void FaceAwayFromPlayer()
+        {
+            var direction = (player.position - transform.position).normalized * -1;
+            direction.y = 0;
+            transform.forward = direction;
         }
     }
 }

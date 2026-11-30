@@ -42,7 +42,14 @@ namespace Victor
                         
                     machine.boss.RunCoroutine();
                     
-                    //machine.boss.playerShot.GetComponent<Projectile>().DestroyProjectile(); //Pretty sure the projectile calls this already
+                    bool? check = machine.boss.CheckForProjectile();
+                    if (check != null)
+                    {
+                        if ((bool)!check)
+                        {
+
+                        }
+                    }
                 }
             }
         }
