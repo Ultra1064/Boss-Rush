@@ -25,8 +25,11 @@ namespace Victor
                 return;
             }
 
-            if (elapsedTime > 1) // rebuild path every half second
+            if (machine.boss.inMimicRange)
+
+            if (elapsedTime > 0.5f) // rebuild path every half second
             {
+                elapsedTime = 0;
                 machine.boss.pathNodeIndex = 1;
                 machine.boss.AttemptMakePathToPlayer();
             }

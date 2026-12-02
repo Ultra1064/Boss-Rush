@@ -7,11 +7,10 @@ namespace Victor
 {
     public class VictorBoss : MonoBehaviour
     {
-        [SerializeField] float speed;
+        public float speed;
         [SerializeField] GameObject meleeWeapon;
 
         Navigator navigator;
-        Transform form;
         public Transform player;
         Rigidbody rb;
 
@@ -38,6 +37,16 @@ namespace Victor
         Projectile projectile;
         public GameObject playerShot;
 
+        //Mimic Range
+        public bool inMimicRange = false;
+
+        //Mimic Counter //The boss can mimic X times before doing a ranged attack
+        public int mimicMax = 3;
+        public int mimicCounter = 0;
+
+        //Struck bool for mimic state
+        public bool struck = false;
+
         private void Awake()
         {
             machine = new StateMachine(this); //No components needed
@@ -45,7 +54,6 @@ namespace Victor
             navigator = GetComponent<Navigator>();
             player = FindFirstObjectByType<PlayerLogic>().transform;
             rb = GetComponent<Rigidbody>();
-            form = transform;
         }
 
         private void Start()
@@ -135,13 +143,13 @@ namespace Victor
 
             //Debug.Log("current target position is " + currentTargetNodePosition + " at index " + pathNodeIndex);
 
-            Vector3 dirToNode = (currentTargetNodePosition - form.position);//.normalized;
+            Vector3 dirToNode = (currentTargetNodePosition - transform.position);//.normalized;
             dirToNode.y = 0;
             dirToNode.Normalize();
 
-            form.forward = dirToNode;
+            transform.forward = dirToNode;
 
-            float distToNode = Vector3.Distance(currentTargetNodePosition, form.position);
+            float distToNode = Vector3.Distance(currentTargetNodePosition, transform.position);
 
             //Debug.Log("distance to node: " + distToNode);
 
@@ -159,15 +167,15 @@ namespace Victor
 
             }
 
-            targetVelocity = form.forward * speed;
+            targetVelocity = transform.forward * speed;
             targetVelocity.y = rb.linearVelocity.y;
         }
 
         public void MeleeAttack()
         {
-            var dirToPlayer = (player.transform.position - transform.position).normalized;
+            var dirToPlayer = (player.transform.position - base.transform.position).normalized;
             dirToPlayer.y = 0;
-            transform.forward = dirToPlayer;
+            base.transform.forward = dirToPlayer;
             targetVelocity = Vector3.zero;
             StartCoroutine(HandleMelee());
         }
@@ -191,7 +199,7 @@ namespace Victor
             OnStartDash?.Invoke();
             SoundEffectsManager.instance.PlayAudioClip(dashSound, true);
             //canControl = false;
-            targetVelocity = transform.forward * 20;
+            targetVelocity = base.transform.forward * 20;
             yield return new WaitForSeconds(0.25f);
             Stop();
             //canControl = true;
@@ -204,12 +212,17 @@ namespace Victor
         }
         IEnumerator HandlePunish()
         {
-            FaceTarget(player);
-            yield return StartCoroutine(HandleDash());
+            do //Do this until the boss is in enemy range
+            {
+                FaceTarget(player);
+                yield return StartCoroutine(HandleDash());
+            }
+            while (!inMeleeRange);
             FaceTarget(player);
             yield return StartCoroutine(HandleMelee());
             FaceAwayFromPlayer();
             yield return StartCoroutine(HandleDash());
+            machine.ChangeState(new PursuitState(machine));
         }
 
         public void Death()
@@ -227,7 +240,7 @@ namespace Victor
 
         public Vector3 DirectionToTarget(Transform target)
         {
-            return (target.position - transform.position).normalized;
+            return (target.position - base.transform.position).normalized;
         }
 
         public void SetInMeleeRange(bool inMeleeRange)
@@ -235,23 +248,40 @@ namespace Victor
             this.inMeleeRange = inMeleeRange;
         }
 
+        public void SetInMimicRange(bool inMimicRange)
+        {
+            this.inMimicRange = inMimicRange;
+        }
+
         public void FaceTarget(Transform target)
         {
-            transform.LookAt(target);
+            base.transform.LookAt(target);
             Stop();
         }
 
         public void FaceDirection(Vector3 direction)
         {
-            transform.LookAt(direction);
+            base.transform.LookAt(direction);
             Stop();
         }
 
         public void FaceAwayFromPlayer()
         {
-            var direction = (player.position - transform.position).normalized * -1;
+            var direction = (player.position - base.transform.position).normalized * -1;
             direction.y = 0;
-            transform.forward = direction;
+            base.transform.forward = direction;
+        }
+
+        public void Struck()
+        {
+            StartCoroutine(HandleStruck());
+        }
+
+        IEnumerator HandleStruck()
+        {
+            struck = true;
+            yield return new WaitForSeconds(0.1f);
+            struck = false;
         }
     }
 }
