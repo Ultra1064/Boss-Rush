@@ -47,6 +47,12 @@ namespace Victor
         //Struck bool for mimic state
         public bool struck = false;
 
+        //Map Corners Array
+        public Transform[] mapCorners;
+
+        //My Bullet That I Shoot
+        public GameObject bossShot;
+
         private void Awake()
         {
             machine = new StateMachine(this); //No components needed
@@ -123,7 +129,7 @@ namespace Victor
         {
             //Debug.Log("attempting to pursue");
 
-            if (AttemptMakePathToPlayer())
+            if (AttemptMakePathToTarget(player))
             {
                 pathNodeIndex = 0;
 
@@ -135,7 +141,7 @@ namespace Victor
             return false;
         }
 
-        public void UpdatePursue()
+        public void UpdatePursue(Transform target)
         {
             //Debug.Log("in pursue");
 
@@ -161,7 +167,7 @@ namespace Victor
                 if (pathNodeIndex >= navigator.PathNodes.Count)
                 {
                     pathNodeIndex = 0;
-                    AttemptMakePathToPlayer();
+                    AttemptMakePathToTarget(target);
                     return;
                 }
 
@@ -233,14 +239,14 @@ namespace Victor
             //state = EnemyStates.dead;
         }
 
-        public bool AttemptMakePathToPlayer()
+        public bool AttemptMakePathToTarget(Transform target)
         {
-            return (navigator.CalculatePathToPosition(player.position));
+            return (navigator.CalculatePathToPosition(target.position));
         }
 
         public Vector3 DirectionToTarget(Transform target)
         {
-            return (target.position - base.transform.position).normalized;
+            return (target.position - transform.position).normalized;
         }
 
         public void SetInMeleeRange(bool inMeleeRange)
@@ -267,9 +273,9 @@ namespace Victor
 
         public void FaceAwayFromPlayer()
         {
-            var direction = (player.position - base.transform.position).normalized * -1;
+            var direction = (player.position - transform.position).normalized * -1;
             direction.y = 0;
-            base.transform.forward = direction;
+            transform.forward = direction;
         }
 
         public void Struck()
@@ -282,6 +288,24 @@ namespace Victor
             struck = true;
             yield return new WaitForSeconds(0.1f);
             struck = false;
+        }
+
+        public void Retreat()
+        {
+            StartCoroutine(HandleRetreat());
+        }
+
+        IEnumerator HandleRetreat()
+        {
+            FaceAwayFromPlayer();
+            yield return StartCoroutine(HandleDash());
+            machine.ChangeState(new MoveToCornerState(machine));
+        }
+
+        public void Shoot()
+        {
+            GameObject shot = Instantiate(bossShot, transform.position, Quaternion.identity);
+            shot.transform.forward = transform.forward;
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Victor
     {
         PlayerInputActions copiedInput;
         float stayingStillTimer = 0;
+
         public MimicState(StateMachine machine) : base(machine)
         {
 
@@ -26,10 +27,14 @@ namespace Victor
             {
                 stayingStillTimer += Time.deltaTime;
             }
+            else
+            {
+                stayingStillTimer = 0;
+            }
             if (machine.boss.struck)
             {
-                machine.boss.FaceAwayFromPlayer();
                 machine.boss.Retreat(); //This starts Ranged Attack State
+                return;
             }
             if (elapsedTime > 5f || stayingStillTimer > 2f) //If mimicking is going on too long or player stays still too long, punish
             {

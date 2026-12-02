@@ -1,7 +1,10 @@
+using UnityEngine;
+
 namespace Victor
 {
     public class PursuitState : State
     {
+        Transform closestCorner;
         public PursuitState(StateMachine machine) : base(machine)
         {
 
@@ -16,7 +19,7 @@ namespace Victor
         {
             base.OnUpdate();
 
-            machine.boss.UpdatePursue();
+            machine.boss.UpdatePursue(machine.boss.player);
 
             if (machine.boss.inMeleeRange)
             {
@@ -26,12 +29,16 @@ namespace Victor
             }
 
             if (machine.boss.inMimicRange)
+            {
+                machine.ChangeState(new MimicState(machine));
+                return;
+            }
 
             if (elapsedTime > 0.5f) // rebuild path every half second
             {
                 elapsedTime = 0;
                 machine.boss.pathNodeIndex = 1;
-                machine.boss.AttemptMakePathToPlayer();
+                machine.boss.AttemptMakePathToTarget(machine.boss.player);
             }
         }
 

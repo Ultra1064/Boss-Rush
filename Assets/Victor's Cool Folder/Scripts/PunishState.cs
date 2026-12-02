@@ -1,4 +1,3 @@
-using UnityEngine;
 namespace Victor
 {
     public class PunishState : State

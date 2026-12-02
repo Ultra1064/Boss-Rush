@@ -19,7 +19,7 @@ namespace Victor
 
             if (elapsedTime > 8.0f)
             {
-                machine.ChangeState(new IdleState(machine)); //C# garbage collects unused states
+                machine.ChangeState(new PursuitState(machine)); //C# garbage collects unused states
             }
         }
 

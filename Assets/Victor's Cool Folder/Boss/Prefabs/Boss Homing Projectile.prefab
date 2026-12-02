@@ -317,7 +317,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speed: 0
-  sspeed: 30
+  sspeed: 40
 --- !u!114 &-8545775441245980571
 MonoBehaviour:
   m_ObjectHideFlags: 0
