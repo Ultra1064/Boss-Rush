@@ -222,12 +222,13 @@ namespace Victor
             {
                 FaceTarget(player);
                 yield return StartCoroutine(HandleDash());
+                FaceTarget(player); //The inMeleeRange trigger sometimes won't trigger unless this happenss
             }
             while (!inMeleeRange);
-            FaceTarget(player);
             yield return StartCoroutine(HandleMelee());
             FaceAwayFromPlayer();
             yield return StartCoroutine(HandleDash());
+            yield return new WaitForSeconds(0.25f);
             machine.ChangeState(new PursuitState(machine));
         }
 
