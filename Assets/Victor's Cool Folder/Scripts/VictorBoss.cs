@@ -1,6 +1,5 @@
 using System.Collections;
-using Unity.VisualScripting;
-using UnityEditor.Experimental.GraphView;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -13,7 +12,7 @@ namespace Victor
 
         Navigator navigator;
         Transform form;
-        Transform player;
+        public Transform player;
         Rigidbody rb;
 
         StateMachine machine;
@@ -22,8 +21,6 @@ namespace Victor
         public int pathNodeIndex = 0;
         public Vector3 targetVelocity;
         public bool inMeleeRange = false;
-
-        public GameObject playerShot;
 
         public ParticleSystem stunEffects;
 
@@ -36,6 +33,10 @@ namespace Victor
 
         //Sounds
         [SerializeField] AudioClip dashSound;
+
+        //Tracked Projectile
+        Projectile projectile;
+        public GameObject playerShot;
 
         private void Awake()
         {
@@ -76,7 +77,14 @@ namespace Victor
 
         public bool CheckForProjectile()
         {
-            var projectile = FindAnyObjectByType<Projectile>();
+            Projectile[] projectiles = FindObjectsByType<Projectile>(FindObjectsSortMode.None);
+            foreach (Projectile shot in projectiles)
+            {
+                if (shot.gameObject.layer == 8) //8 is PlayerDamage
+                {
+                    projectile = shot;
+                }
+            }
             if (projectile != null)
                 playerShot = projectile.gameObject;
             if (playerShot != null)
@@ -86,6 +94,11 @@ namespace Victor
                 return true;
             }
             return false;
+        }
+
+        public Transform GrabMyShot()
+        {
+            return FindAnyObjectByType<BossHomingProjectile>().transform;
         }
 
         public void RunCoroutine() //Just in case the boss reflects multiple times on accident
@@ -180,9 +193,23 @@ namespace Victor
             //canControl = false;
             targetVelocity = transform.forward * 20;
             yield return new WaitForSeconds(0.25f);
-            targetVelocity = Vector3.zero;
+            Stop();
             //canControl = true;
             OnEndDash?.Invoke();
+        }
+
+        public void Punish()
+        {
+            StartCoroutine(HandlePunish());
+        }
+        IEnumerator HandlePunish()
+        {
+            FaceTarget(player);
+            yield return StartCoroutine(HandleDash());
+            FaceTarget(player);
+            yield return StartCoroutine(HandleMelee());
+            FaceAwayFromPlayer();
+            yield return StartCoroutine(HandleDash());
         }
 
         public void Death()
@@ -198,9 +225,9 @@ namespace Victor
             return (navigator.CalculatePathToPosition(player.position));
         }
 
-        float DistanceToTarget(Transform target)
+        public Vector3 DirectionToTarget(Transform target)
         {
-            return Vector3.Distance(form.position, target.position);
+            return (target.position - transform.position).normalized;
         }
 
         public void SetInMeleeRange(bool inMeleeRange)
@@ -210,9 +237,13 @@ namespace Victor
 
         public void FaceTarget(Transform target)
         {
-            var dirToTarget = (target.position - transform.position).normalized;
-            dirToTarget.y = 0;
-            transform.forward = dirToTarget;
+            transform.LookAt(target);
+            Stop();
+        }
+
+        public void FaceDirection(Vector3 direction)
+        {
+            transform.LookAt(direction);
             Stop();
         }
 

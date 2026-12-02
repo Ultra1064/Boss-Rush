@@ -1,4 +1,5 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 
 namespace Victor
@@ -7,6 +8,9 @@ namespace Victor
     {
         int reflectCounter;
         int maxReflects;
+        Transform myShot;
+        float distanceToMyShot;
+        float distanceToPlayer;
         
         public ReadyReflectState(StateMachine machine, int maxReflects) : base(machine)
         {
@@ -17,40 +21,55 @@ namespace Victor
         public override void OnEnter()
         {
             base.OnEnter();
+            machine.boss.Stop();
         }
 
         public override void OnUpdate()
         {
+            machine.boss.FaceTarget(machine.boss.player);
+            distanceToPlayer = Vector3.Distance(machine.boss.transform.position, machine.boss.player.position);
+            if (myShot != null)
+            {
+                distanceToMyShot = Vector3.Distance(machine.boss.transform.position, myShot.position);
+            }
             if (machine.boss.playerShot != null && !machine.boss.hasReflected)
             {
-                float distanceToPlayer = Vector3.Distance(machine.boss.transform.position, machine.boss.playerShot.transform.position);
-                if (distanceToPlayer <= machine.boss.reflectRange && reflectCounter <= maxReflects)
+                float distanceToProjectile = Vector3.Distance(machine.boss.transform.position, machine.boss.playerShot.transform.position);
+                
+                if (distanceToProjectile <= machine.boss.reflectRange) //If player's projectile is in range.
                 {
-                    machine.boss.hasReflected = true;
-                    machine.boss.MeleeAttack();
-                    reflectCounter++;
-                    if (machine.boss.playerShot.GetComponent<PlayerHomingProjectile>())
+                    if (reflectCounter <= maxReflects) //If I can still reflect
                     {
-                        machine.boss.playerShot.GetComponent<Reflector>().Reflect();
-                        //Debug.Log("If");
-                    }
-                    else
-                    {
-                        machine.boss.GetComponentInChildren<Reflector>().Reflect();
-                        //Debug.Log("Else");
-                    }
-                        
-                    machine.boss.RunCoroutine();
-                    
-                    bool? check = machine.boss.CheckForProjectile();
-                    if (check != null)
-                    {
-                        if ((bool)!check)
+                        machine.boss.hasReflected = true;
+                        machine.boss.MeleeAttack();
+                        reflectCounter++;
+                        if (machine.boss.playerShot.GetComponent<PlayerHomingProjectile>()) //If it's a reflected projectile
                         {
-
+                            machine.boss.playerShot.GetComponent<Reflector>().Reflect();
                         }
+                        else //If it's the regular projectile
+                        {
+                            machine.boss.GetComponentInChildren<Reflector>().Reflect();
+                        }
+                        myShot = machine.boss.GrabMyShot();
+                        machine.boss.RunCoroutine();
                     }
+                    else //No more reflects!
+                    {
+                        machine.ChangeState(new StunnedState(machine));
+                    }
+                    machine.boss.playerShot = null; //Must reset playerShot
                 }
+                else if (Vector3.Dot(machine.boss.transform.forward, machine.boss.DirectionToTarget(myShot)) < 0)
+                {
+                    //Exit state, the player has missed
+                    machine.boss.playerShot = null; //Must reset playerShot
+                }
+                
+            }
+            else if (distanceToPlayer < distanceToMyShot)
+            {
+                machine.ChangeState(new PunishState(machine));
             }
         }
 

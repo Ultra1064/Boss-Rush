@@ -20,12 +20,7 @@ namespace Victor
         {
             elapsedTime += Time.deltaTime;
 
-            bool? projectileCheck = machine.boss.CheckForProjectile(); //Want to be able to reflect from (almost) any state
-            if (projectileCheck != null)
-            {
-                if ((bool)projectileCheck)
-                    return;
-            }
+            machine.boss.CheckForProjectile(); //Want to be able to reflect from (almost) any state //Maybe disable base.OnUpdate on states that do not need the timer
         }
 
         public virtual void OnExit()
