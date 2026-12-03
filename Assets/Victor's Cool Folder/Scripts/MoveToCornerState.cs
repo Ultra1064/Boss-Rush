@@ -22,30 +22,17 @@ namespace Victor
                     this.corner = corner;
                 }
             }
+            machine.boss.DashToCorner(corner); //Exits through this function
         }
 
         public override void OnUpdate()
         {
-            base.OnUpdate();
-            if (Vector3.Distance(machine.boss.transform.position, corner.position) > 0.25f)
-            {
-                machine.boss.UpdatePursue(corner);
-                if (elapsedTime > 0.5f) // rebuild path every half second
-                {
-                    elapsedTime = 0;
-                    machine.boss.pathNodeIndex = 1;
-                    machine.boss.AttemptMakePathToTarget(corner);
-                }
-            }
-            else
-            {
-                machine.ChangeState(new RangedAttackState(machine));
-            }
+            
         }
 
         public override void OnExit()
         {
-
+            machine.boss.Stop();
         }
     }
 }

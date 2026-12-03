@@ -27,6 +27,7 @@ namespace Victor
         public override void OnUpdate()
         {
             machine.boss.FaceTarget(machine.boss.player);
+            base.OnUpdate();
             distanceToPlayer = Vector3.Distance(machine.boss.transform.position, machine.boss.player.position);
             if (myShot != null)
             {
@@ -52,24 +53,24 @@ namespace Victor
                             machine.boss.GetComponentInChildren<Reflector>().Reflect();
                         }
                         myShot = machine.boss.GrabMyShot();
-                        machine.boss.RunCoroutine();
+                        machine.boss.WaitTenthSecond(); //This turns the has reflected bool back off
                     }
                     else //No more reflects!
                     {
                         machine.ChangeState(new StunnedState(machine));
                     }
-                    machine.boss.playerShot = null; //Must reset playerShot
                 }
-                else if (Vector3.Dot(machine.boss.transform.forward, machine.boss.DirectionToTarget(myShot)) < 0)
+                else if (Vector3.Dot(machine.boss.DirectionToTarget(machine.boss.player), machine.boss.DirectionToTarget(machine.boss.playerShot.transform)) < 0)
                 {
                     //Exit state, the player has missed
-                    machine.boss.playerShot = null; //Must reset playerShot
+                    
                 }
-                
+                machine.boss.playerShot = null; //Must reset playerShot
             }
-            else if (distanceToPlayer < distanceToMyShot)
+            else
             {
-                machine.ChangeState(new PunishState(machine));
+                if (elapsedTime > 5f)
+                    machine.ChangeState(new PursuitState(machine));
             }
         }
 

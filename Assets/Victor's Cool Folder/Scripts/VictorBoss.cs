@@ -53,6 +53,9 @@ namespace Victor
         //My Bullet That I Shoot
         public GameObject bossShot;
 
+        //Phases!
+        int phaseNumber = 1;
+
         private void Awake()
         {
             machine = new StateMachine(this); //No components needed
@@ -60,17 +63,19 @@ namespace Victor
             navigator = GetComponent<Navigator>();
             player = FindFirstObjectByType<PlayerLogic>().transform;
             rb = GetComponent<Rigidbody>();
+            phaseNumber = 1;
         }
 
         private void Start()
         {
             machine.ChangeState(new IdleState(machine)); //This starts the states!
+            //transform.position = new Vector3(transform.position.x, 72.64625f, transform.position.z); //For some reason the boss starts halfway in the ground, not even this line fixes it.
         }
 
         void Update()
         {
             machine.OnUpdate();
-            //Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
+            Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
         }
 
         private void FixedUpdate()
@@ -85,7 +90,7 @@ namespace Victor
 
         public void Stun()
         {
-            machine.ChangeState(new StunnedState(machine));
+            Stop();
             stunEffects.Play();
         }
 
@@ -104,7 +109,7 @@ namespace Victor
             if (playerShot != null)
             {
                 if (machine.GetState() is not ReadyReflectState) //Do not change states if already in state
-                    machine.ChangeState(new ReadyReflectState(machine, 3));
+                    machine.ChangeState(new ReadyReflectState(machine, 2 * phaseNumber));
                 return true;
             }
             return false;
@@ -115,7 +120,7 @@ namespace Victor
             return FindAnyObjectByType<BossHomingProjectile>().transform;
         }
 
-        public void RunCoroutine() //Just in case the boss reflects multiple times on accident
+        public void WaitTenthSecond() //Just in case the boss reflects multiple times on accident
         {
             StartCoroutine(WaitSeconds());
         }
@@ -144,12 +149,14 @@ namespace Victor
         public void UpdatePursue(Transform target)
         {
             //Debug.Log("in pursue");
+            if (!(pathNodeIndex >= navigator.PathNodes.Count))
+                currentTargetNodePosition = navigator.PathNodes[pathNodeIndex];
+            else
+                pathNodeIndex = 0;
 
-            currentTargetNodePosition = navigator.PathNodes[pathNodeIndex];
+                //Debug.Log("current target position is " + currentTargetNodePosition + " at index " + pathNodeIndex);
 
-            //Debug.Log("current target position is " + currentTargetNodePosition + " at index " + pathNodeIndex);
-
-            Vector3 dirToNode = (currentTargetNodePosition - transform.position);//.normalized;
+                Vector3 dirToNode = (currentTargetNodePosition - transform.position);//.normalized;
             dirToNode.y = 0;
             dirToNode.Normalize();
 
@@ -305,8 +312,24 @@ namespace Victor
 
         public void Shoot()
         {
-            GameObject shot = Instantiate(bossShot, transform.position, Quaternion.identity);
+            GameObject shot = Instantiate(bossShot, new Vector3(transform.position.x, transform.position.y, transform.position.z + 1), Quaternion.identity);
             shot.transform.forward = transform.forward;
+        }
+
+        public void DashToCorner(Transform corner)
+        {
+            StartCoroutine(HandleCorner(corner));
+        }
+
+        IEnumerator HandleCorner(Transform corner)
+        {
+            do
+            {
+                FaceTarget(corner);
+                yield return StartCoroutine(HandleDash());
+            }
+            while (Vector3.Distance(transform.position, corner.position) > 1);
+            machine.ChangeState(new RangedAttackState(machine));
         }
     }
 }

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Victor
 {
     public class StateMachine

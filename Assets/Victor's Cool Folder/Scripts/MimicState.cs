@@ -14,13 +14,14 @@ namespace Victor
         public override void OnEnter()
         {
             base.OnEnter();
-            copiedInput = new PlayerInputActions();
+            copiedInput = StaticInputManager.input;
         }
 
         public override void OnUpdate()
         {
             base.OnUpdate();
-            Vector2 moveInput = copiedInput.Player.Move.ReadValue<Vector2>();
+            Vector2 moveInput = copiedInput.Player.Move.ReadValue<Vector2>().normalized;
+            //Debug.Log(moveInput);
             Vector3 adjustedInput = GetCameraRelativeInput(moveInput);
             machine.boss.targetVelocity = new Vector3(adjustedInput.x * machine.boss.speed, 0, adjustedInput.z * machine.boss.speed);
             if (machine.boss.targetVelocity.magnitude < 0.2f) //If the player isn't moving
