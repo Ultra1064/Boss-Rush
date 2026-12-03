@@ -1,7 +1,7 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 namespace Victor
 {
@@ -55,6 +55,12 @@ namespace Victor
 
         //Phases!
         int phaseNumber = 1;
+        bool phase2Reached = false;
+        bool phase3Reached = false;
+
+        //Wackiest way to ever obtain my health value (or at least percentage)
+        [SerializeField] Image healthBar;
+        float healthPercentage => healthBar.fillAmount * 100; //The health in the Damageable script is private, but, I found my way in.
 
         private void Awake()
         {
@@ -76,6 +82,16 @@ namespace Victor
         {
             machine.OnUpdate();
             Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
+            if (!phase2Reached && healthPercentage <= 50)
+            {
+                phase2Reached = true;
+                phaseNumber++;
+            }
+            if (!phase3Reached && healthPercentage <= 20)
+            {
+                phase3Reached = true;
+                phaseNumber++;
+            }
         }
 
         private void FixedUpdate()
