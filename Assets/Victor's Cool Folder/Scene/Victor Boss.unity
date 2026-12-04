@@ -8453,7 +8453,19 @@ MonoBehaviour:
         m_CallState: 2
   OnDeath:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1378800224}
+        m_TargetAssemblyTypeName: GameManager, Assembly-CSharp
+        m_MethodName: GoToNextLevel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   OnHealthChanged:
     m_PersistentCalls:
       m_Calls:
@@ -9080,6 +9092,7 @@ MonoBehaviour:
   - {fileID: 640583652}
   - {fileID: 278297881}
   bossShot: {fileID: 9046086528081922757, guid: 92546c2f4b8a11c4d9578bb78bd0db16, type: 3}
+  phaseNumber: 1
   healthBar: {fileID: 1747053147}
 --- !u!1001 &7618333120010288130
 PrefabInstance:
