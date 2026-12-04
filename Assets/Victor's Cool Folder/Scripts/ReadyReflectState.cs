@@ -15,7 +15,7 @@ namespace Victor
         public ReadyReflectState(StateMachine machine, int maxReflects) : base(machine)
         {
             reflectCounter = 0;
-            this.maxReflects = maxReflects;
+            this.maxReflects = maxReflects * machine.boss.phaseNumber;
         }
 
         public override void OnEnter()
@@ -62,8 +62,7 @@ namespace Victor
                 }
                 else if (Vector3.Dot(machine.boss.DirectionToTarget(machine.boss.player), machine.boss.DirectionToTarget(machine.boss.playerShot.transform)) < 0)
                 {
-                    //Exit state, the player has missed
-                    
+                    machine.ChangeState(new PursuitState(machine));
                 }
                 machine.boss.playerShot = null; //Must reset playerShot
             }

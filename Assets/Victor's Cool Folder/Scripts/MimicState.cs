@@ -37,7 +37,7 @@ namespace Victor
                 machine.boss.Retreat(); //This starts Ranged Attack State
                 return;
             }
-            if (elapsedTime > 5f || stayingStillTimer > 2f) //If mimicking is going on too long or player stays still too long, punish
+            if (elapsedTime > 5f / machine.boss.phaseNumber || stayingStillTimer > 2f) //If mimicking is going on too long or player stays still too long, punish
             {
                 machine.ChangeState(new PunishState(machine));
                 return;

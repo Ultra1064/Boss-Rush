@@ -54,7 +54,7 @@ namespace Victor
         public GameObject bossShot;
 
         //Phases!
-        int phaseNumber = 1;
+        public int phaseNumber = 1;
         bool phase2Reached = false;
         bool phase3Reached = false;
 
@@ -75,13 +75,13 @@ namespace Victor
         private void Start()
         {
             machine.ChangeState(new IdleState(machine)); //This starts the states!
-            //transform.position = new Vector3(transform.position.x, 72.64625f, transform.position.z); //For some reason the boss starts halfway in the ground, not even this line fixes it.
+            transform.position = new Vector3(transform.position.x, 72.64625f, transform.position.z); //For some reason the boss starts halfway in the ground, not even this line fixes it.
         }
 
         void Update()
         {
             machine.OnUpdate();
-            Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
+            //Debug.Log(machine.currentState.GetType().Name); //This beautiful line of code gets the name of the state's class at runtime.
             if (!phase2Reached && healthPercentage <= 50)
             {
                 phase2Reached = true;
